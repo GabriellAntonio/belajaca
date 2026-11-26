@@ -16,6 +16,8 @@
       --text: #f3f5f2;
       --muted: #949e93;
       --border: #2e362e;
+      --glow-color: rgba(224, 168, 46, 0.25);
+      --glow-spread: 14px;
     }
 
     * {
@@ -30,7 +32,7 @@
       color: var(--text);
       min-height: 100vh;
       display: grid;
-      grid-template-columns: 1fr 430px;
+      grid-template-columns: 1fr 440px;
       overflow-x: hidden;
     }
 
@@ -92,10 +94,10 @@
       background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.4rem 0.75rem;
+      padding: 0.4rem 0.7rem;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .btn-small:hover { border-color: var(--accent); }
@@ -114,8 +116,16 @@
 
     .jps {
       color: var(--muted);
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-top: 0.25rem;
+    }
+
+    .glow-tier-label {
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.92;
     }
 
     .frenzy-banner {
@@ -135,31 +145,36 @@
       to { transform: scale(1.04); }
     }
 
-    /* JACA ANIMADA (SVG + ANIMAÇÕES) */
+    /* JACA ANIMADA + BRILHO PROGRESSIVO */
     .jaca-wrapper {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 1rem 0;
-      width: 280px;
-      height: 280px;
+      width: 300px;
+      height: 300px;
     }
 
     .aura-ring {
       position: absolute;
-      width: 250px;
-      height: 250px;
+      width: 265px;
+      height: 265px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(224, 168, 46, 0.22) 0%, transparent 70%);
-      animation: auraSpin 12s linear infinite;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 72%);
+      animation: auraSpin 10s linear infinite, auraPulse 2.4s ease-in-out infinite alternate;
       pointer-events: none;
+      transition: background 0.4s ease, width 0.4s ease, height 0.4s ease;
     }
 
     @keyframes auraSpin {
-      0% { transform: rotate(0deg) scale(0.95); }
-      50% { transform: rotate(180deg) scale(1.08); }
-      100% { transform: rotate(360deg) scale(0.95); }
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes auraPulse {
+      from { opacity: 0.72; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1.08); }
     }
 
     .jaca-btn {
@@ -175,9 +190,10 @@
       user-select: none;
       z-index: 2;
       animation: jacaIdle 3.2s ease-in-out infinite;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.65));
+      filter: drop-shadow(0 0 var(--glow-spread) var(--glow-color)) drop-shadow(0 14px 20px rgba(0, 0, 0, 0.65));
       outline: none;
       -webkit-tap-highlight-color: transparent;
+      transition: filter 0.35s ease;
     }
 
     @keyframes jacaIdle {
@@ -340,6 +356,37 @@
     .card-cost { color: var(--accent); font-weight: 700; font-size: 0.92rem; }
     .card-owned { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; }
 
+    /* SKINS */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .skin-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .skin-card.equipped {
+      border-color: var(--accent);
+      background: rgba(224, 168, 46, 0.12);
+    }
+
+    .skin-card.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
     /* RANKING */
     .rank-row {
       background: var(--card);
@@ -384,17 +431,8 @@
       text-overflow: ellipsis;
     }
 
-    .rank-title-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .rank-score {
-      font-weight: 800;
-      color: var(--accent);
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
+    .rank-title-sub { font-size: 0.74rem; color: var(--muted); }
+    .rank-score { font-weight: 800; color: var(--accent); font-size: 0.9rem; white-space: nowrap; }
 
     .share-box {
       background: var(--card);
@@ -426,11 +464,12 @@
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      opacity: 0.4;
+      opacity: 0.45;
     }
 
     .ach-item.unlocked { opacity: 1; border-color: var(--green); }
     .ach-icon { font-size: 1.6rem; }
+    .ach-reward { font-size: 0.76rem; color: var(--accent); font-weight: 700; margin-top: 0.2rem; }
 
     .prestige-box {
       background: var(--card);
@@ -536,6 +575,63 @@
 
     .primary-btn:hover { filter: brightness(1.08); }
 
+    /* PAINEL DEV / TESTE */
+    .dev-toggle {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #262b26;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      z-index: 90;
+    }
+
+    .dev-toggle:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dev-panel {
+      position: fixed;
+      bottom: 52px;
+      right: 14px;
+      background: var(--panel);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.9rem;
+      width: 265px;
+      display: none;
+      flex-direction: column;
+      gap: 0.45rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      z-index: 90;
+    }
+
+    .dev-panel h4 {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .dev-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dev-btn:hover {
+      border-color: var(--accent);
+    }
+
     /* TOAST */
     .toast {
       position: fixed;
@@ -613,35 +709,36 @@
     <div class="stats">
       <div class="jaca-count" id="jacaCount">0</div>
       <div class="jps" id="jpsText">0.0 jacas/seg • +1 por clique</div>
+      <div class="glow-tier-label" id="glowTierText">✨ Brilho Nv.0: Jaca Comum</div>
       <div class="frenzy-banner" id="frenzyBanner">🔥 FRENESI DA JACA DOURADA: 7x PRODUÇÃO (20s)</div>
     </div>
 
     <!-- JACA SVG ANIMADA -->
     <div class="jaca-wrapper">
-      <div class="aura-ring"></div>
+      <div class="aura-ring" id="auraRing"></div>
       <button class="jaca-btn" id="jacaBtn" aria-label="Colher jaca">
         <svg viewBox="0 0 220 250" width="210" height="240" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="jacaGrad" cx="38%" cy="32%" r="65%">
-              <stop offset="0%" stop-color="#c9d645" />
-              <stop offset="55%" stop-color="#8da329" />
-              <stop offset="100%" stop-color="#4e6113" />
+              <stop id="gradStop1" offset="0%" stop-color="#c9d645" />
+              <stop id="gradStop2" offset="55%" stop-color="#8da329" />
+              <stop id="gradStop3" offset="100%" stop-color="#4e6113" />
             </radialGradient>
             <pattern id="jacaSpikes" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
-              <polygon points="9,2 15,9 9,16 3,9" fill="#5e7018" opacity="0.55" />
-              <circle cx="9" cy="9" r="2" fill="#d9e65c" opacity="0.65" />
+              <polygon id="spikePoly" points="9,2 15,9 9,16 3,9" fill="#5e7018" opacity="0.55" />
+              <circle id="spikeDot" cx="9" cy="9" r="2" fill="#d9e65c" opacity="0.65" />
             </pattern>
           </defs>
           <!-- Cabo da Jaca -->
-          <path d="M104 32 C104 14, 122 8, 128 16 C132 22, 118 24, 115 35 Z" fill="#5c4018" />
+          <path id="jacaStem" d="M104 32 C104 14, 122 8, 128 16 C132 22, 118 24, 115 35 Z" fill="#5c4018" />
           <!-- Folha -->
-          <path d="M114 25 C135 12, 162 18, 166 32 C148 38, 128 34, 114 25 Z" fill="#3c7a24" />
+          <path id="jacaLeaf" d="M114 25 C135 12, 162 18, 166 32 C148 38, 128 34, 114 25 Z" fill="#3c7a24" />
           <!-- Corpo principal -->
-          <ellipse cx="110" cy="138" rx="76" ry="96" fill="url(#jacaGrad)" stroke="#3e4d0e" stroke-width="4" />
+          <ellipse id="jacaBody" cx="110" cy="138" rx="76" ry="96" fill="url(#jacaGrad)" stroke="#3e4d0e" stroke-width="4" />
           <!-- Textura de gomos/espinhos -->
           <ellipse cx="110" cy="138" rx="72" ry="92" fill="url(#jacaSpikes)" />
           <!-- Brilho -->
-          <ellipse cx="82" cy="95" rx="18" ry="38" transform="rotate(-18 82 95)" fill="#ffffff" opacity="0.18" />
+          <ellipse id="jacaShine" cx="82" cy="95" rx="18" ry="38" transform="rotate(-18 82 95)" fill="#ffffff" opacity="0.22" />
           <!-- Olhinhos simpáticos animados -->
           <g id="jacaFace">
             <circle cx="90" cy="132" r="6" fill="#232b09" />
@@ -649,6 +746,40 @@
             <circle cx="92" cy="130" r="2" fill="#fff" />
             <circle cx="132" cy="130" r="2" fill="#fff" />
             <path d="M98 148 Q110 158 122 148" stroke="#232b09" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          </g>
+          <!-- Camadas temáticas de skins -->
+          <g id="skinOverlay">
+            <g id="overlay-spider" style="display:none;" stroke="#111827" stroke-width="2" fill="none" opacity="0.82">
+              <line x1="110" y1="45" x2="110" y2="230" />
+              <line x1="38" y1="138" x2="182" y2="138" />
+              <line x1="58" y1="72" x2="162" y2="204" />
+              <line x1="162" y1="72" x2="58" y2="204" />
+              <ellipse cx="110" cy="138" rx="26" ry="34" />
+              <ellipse cx="110" cy="138" rx="50" ry="65" />
+            </g>
+            <g id="overlay-super" style="display:none;">
+              <polygon points="110,164 136,174 110,206 84,174" fill="#facc15" stroke="#b91c1c" stroke-width="2.5" />
+              <text x="110" y="191" text-anchor="middle" font-size="20" font-weight="900" fill="#dc2626">S</text>
+            </g>
+            <g id="overlay-bat" style="display:none;" fill="#111827" stroke="#eab308" stroke-width="2">
+              <polygon points="62,68 50,26 84,52" />
+              <polygon points="158,68 170,26 136,52" />
+            </g>
+            <g id="overlay-slasher" style="display:none;">
+              <path d="M74 96 L94 112 M126 112 L146 96" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <circle cx="88" cy="132" r="9" fill="none" stroke="#dc2626" stroke-width="2.5" />
+              <circle cx="132" cy="132" r="9" fill="none" stroke="#dc2626" stroke-width="2.5" />
+              <path d="M142 152 Q146 174 140 188" stroke="#dc2626" stroke-width="4" stroke-linecap="round" fill="none" />
+            </g>
+            <g id="overlay-zombie" style="display:none;">
+              <path d="M62 172 L102 186" stroke="#1f2937" stroke-width="3.5" stroke-dasharray="5,4" />
+              <rect x="124" y="164" width="24" height="18" rx="4" fill="#a16207" stroke="#422006" stroke-width="2" />
+            </g>
+            <g id="overlay-ghost" style="display:none;" opacity="0.7">
+              <circle cx="72" cy="82" r="5" fill="#e0f2fe" />
+              <circle cx="150" cy="96" r="4" fill="#e0f2fe" />
+              <circle cx="138" cy="196" r="6" fill="#e0f2fe" />
+            </g>
           </g>
         </svg>
       </button>
@@ -679,8 +810,20 @@
     <div class="tab-content" id="tabPrestige" style="display:none;"></div>
   </aside>
 
+  <!-- PAINEL DE TESTES (TECLA D) -->
+  <button class="dev-toggle" id="devToggleBtn">🛠️ Teste</button>
+  <div class="dev-panel" id="devPanel">
+    <h4>🛠️ Simulador de Teste (Tecla D)</h4>
+    <button class="dev-btn" id="devAdd1k">+2.500 Jacas (Testar Brilho 2k)</button>
+    <button class="dev-btn" id="devAdd1m">+1 Milhão de Jacas</button>
+    <button class="dev-btn" id="devAdd1b">+1 Bilhão de Jacas (Brilho Máx)</button>
+    <button class="dev-btn" id="devAdd1mClicks">+1.000.000 Cliques (Skin 1M)</button>
+    <button class="dev-btn" id="devUnlockAllSkins">🎨 Liberar Todas as Skins</button>
+    <button class="dev-btn" id="devSpawnGolden">🌟 Invocar Jaca Dourada Agora</button>
+  </div>
+
   <script>
-    const SAVE_KEY = "jaca_clicker_supreme_v2";
+    const SAVE_KEY = "jaca_clicker_supreme_v4";
 
     const BUILDINGS = [
       { id: "facao", name: "Facão Amolado", desc: "+1 por clique", baseCost: 15, mult: 1.15, click: 1, jps: 0 },
@@ -689,7 +832,11 @@
       { id: "kombi", name: "Kombi da Feira", desc: "+35 jacas/seg e +5/clique", baseCost: 1500, mult: 1.16, click: 5, jps: 35 },
       { id: "pomar", name: "Fazenda de Jaca", desc: "+190 jacas/seg", baseCost: 8500, mult: 1.16, click: 0, jps: 190 },
       { id: "fabrica", name: "Usina de Doce de Jaca", desc: "+1.100 jacas/seg", baseCost: 52000, mult: 1.17, click: 0, jps: 1100 },
-      { id: "bio", name: "Bio-Reator Tropical", desc: "+6.800 jacas/seg", baseCost: 340000, mult: 1.17, click: 0, jps: 6800 }
+      { id: "bio", name: "Bio-Reator Tropical", desc: "+6.800 jacas/seg", baseCost: 340000, mult: 1.17, click: 0, jps: 6800 },
+      { id: "milionario", name: "Corporação Milionária da Jaca", desc: "+45.000 jacas/seg e +250/clique", baseCost: 2500000, mult: 1.17, click: 250, jps: 45000 },
+      { id: "satelite", name: "Satélite Climático de Jacas", desc: "+320.000 jacas/seg", baseCost: 22000000, mult: 1.18, click: 0, jps: 320000 },
+      { id: "bilionario", name: "Banco Bilionário de Jacas", desc: "+2.500.000 jacas/seg e +5.000/clique", baseCost: 185000000, mult: 1.18, click: 5000, jps: 2500000 },
+      { id: "imperio", name: "Império Galáctico de Jacas", desc: "+24.000.000 jacas/seg e +80.000/clique", baseCost: 1600000000, mult: 1.19, click: 80000, jps: 24000000 }
     ];
 
     const RESEARCHES = [
@@ -698,17 +845,160 @@
       { id: "r_vara1", name: "Vara de Fibra de Carbono", desc: "Dobra a produção do Colhedor com Vara", cost: 3200, reqId: "vara", reqCount: 10, target: "vara", mult: 2 },
       { id: "r_kombi1", name: "Motor Boxer Preparado", desc: "Dobra a produção da Kombi da Feira", cost: 16000, reqId: "kombi", reqCount: 10, target: "kombi", mult: 2 },
       { id: "r_pomar1", name: "Irrigação Automatizada", desc: "Dobra a produção da Fazenda de Jaca", cost: 90000, reqId: "pomar", reqCount: 10, target: "pomar", mult: 2 },
-      { id: "r_click_jps", name: "Sinergia Manual", desc: "Adiciona +3% do seu JPS a cada clique", cost: 25000, reqId: "facao", reqCount: 20, target: "synergy", mult: 0.03 }
+      { id: "r_fabrica1", name: "Caldeira Quântica de Doce", desc: "Dobra a produção da Usina", cost: 600000, reqId: "fabrica", reqCount: 10, target: "fabrica", mult: 2 },
+      { id: "r_bio1", name: "Fusão Clorofilada", desc: "Dobra a produção do Bio-Reator", cost: 4500000, reqId: "bio", reqCount: 10, target: "bio", mult: 2 },
+      { id: "r_milionario1", name: "IPO na Bolsa das Jacas", desc: "Dobra a Corporação Milionária", cost: 35000000, reqId: "milionario", reqCount: 10, target: "milionario", mult: 2 },
+      { id: "r_bilionario1", name: "Reserva Soberana de Ouro Verde", desc: "Dobra o Banco Bilionário", cost: 2800000000, reqId: "bilionario", reqCount: 10, target: "bilionario", mult: 2 },
+      { id: "r_imperio1", name: "Dobra Espacial Frutífera", desc: "Dobra o Império Galáctico", cost: 25000000000, reqId: "imperio", reqCount: 10, target: "imperio", mult: 2 },
+      { id: "r_click_jps", name: "Sinergia Manual", desc: "Adiciona +4% do seu JPS a cada clique", cost: 50000, reqId: "facao", reqCount: 20, target: "synergy", mult: 0.04 }
     ];
 
+    const SKINS = {
+      classic: { id: "classic", name: "Jaca Clássica", c1: "#c9d645", c2: "#8da329", c3: "#4e6113", stroke: "#3e4d0e", spike: "#5e7018", dot: "#d9e65c", overlay: null },
+      golden: { id: "golden", name: "Jaca Real Dourada", c1: "#fff078", c2: "#e0a82e", c3: "#8a5a00", stroke: "#664000", spike: "#b57c0b", dot: "#fff8bd", overlay: null },
+      crimson: { id: "crimson", name: "Jaca Vulcânica", c1: "#ff7854", c2: "#d63218", c3: "#6e1005", stroke: "#470700", spike: "#9e1c08", dot: "#ffb39e", overlay: null },
+      mystic_1m: { id: "mystic_1m", name: "Jaca Mística 1M", c1: "#e879f9", c2: "#9333ea", c3: "#3b0764", stroke: "#581c87", spike: "#7e22ce", dot: "#67e8f9", overlay: null },
+      spider: { id: "spider", name: "Jaca Aranha", c1: "#ff3b30", c2: "#b91c1c", c3: "#450a0a", stroke: "#111827", spike: "#991b1b", dot: "#f87171", overlay: "spider" },
+      super: { id: "super", name: "Jaca de Aço (S)", c1: "#38bdf8", c2: "#1d4ed8", c3: "#172554", stroke: "#eab308", spike: "#1e40af", dot: "#facc15", overlay: "super" },
+      bat: { id: "bat", name: "Jaca das Trevas", c1: "#4b5563", c2: "#1f2937", c3: "#090d16", stroke: "#eab308", spike: "#111827", dot: "#facc15", overlay: "bat" },
+      slasher: { id: "slasher", name: "Jaca Slasher", c1: "#d1d5db", c2: "#6b7280", c3: "#1f2937", stroke: "#7f1d1d", spike: "#4b5563", dot: "#dc2626", overlay: "slasher" },
+      zombie: { id: "zombie", name: "Jaca Zumbi", c1: "#84cc16", c2: "#4d7c0f", c3: "#1a2e05", stroke: "#365314", spike: "#3f6212", dot: "#bef264", overlay: "zombie" },
+      ghost: { id: "ghost", name: "Jaca Fantasma", c1: "#f8fafc", c2: "#94a3b8", c3: "#334155", stroke: "#e2e8f0", spike: "#64748b", dot: "#ffffff", overlay: "ghost" }
+    };
+
     const ACHIEVEMENTS = [
-      { id: "a_reg", icon: "🪪", name: "Colhedor Oficial", desc: "Complete seu cadastro no ranking", check: s => !!s.profile.registered },
-      { id: "a_click1", icon: "👆", name: "Primeira Colheita", desc: "Clique na jaca 1 vez", check: s => s.totalClicks >= 1 },
-      { id: "a_click100", icon: "💪", name: "Dedos de Aço", desc: "Clique na jaca 250 vezes", check: s => s.totalClicks >= 250 },
-      { id: "a_jaca1k", icon: "🍈", name: "Milhar de Jacas", desc: "Acumule 1.000 jacas no total", check: s => s.lifetimeJacas >= 1000 },
-      { id: "a_jaca100k", icon: "🚛", name: "Barão da Jaca", desc: "Acumule 100.000 jacas no total", check: s => s.lifetimeJacas >= 100000 },
-      { id: "a_jaca1m", icon: "👑", name: "Magnata Tropical", desc: "Acumule 1.000.000 de jacas", check: s => s.lifetimeJacas >= 1000000 },
-      { id: "a_golden", icon: "✨", name: "Sorte Grande", desc: "Capture uma Jaca Dourada", check: s => s.goldenClicks >= 1 }
+      {
+        id: "a_reg",
+        icon: "🪪",
+        name: "Colhedor Oficial",
+        desc: "Complete seu cadastro no ranking",
+        rewardText: "+250 jacas",
+        grantReward: s => { s.jacas += 250; s.lifetimeJacas += 250; },
+        check: s => !!s.profile.registered
+      },
+      {
+        id: "a_click1",
+        icon: "👆",
+        name: "Primeira Colheita",
+        desc: "Clique na jaca 1 vez",
+        rewardText: "+50 jacas",
+        grantReward: s => { s.jacas += 50; s.lifetimeJacas += 50; },
+        check: s => s.totalClicks >= 1
+      },
+      {
+        id: "a_click100",
+        icon: "🔥",
+        name: "Cem Cliques de Fúria",
+        desc: "Clique na jaca 100 vezes",
+        rewardText: "+500 jacas",
+        grantReward: s => { s.jacas += 500; s.lifetimeJacas += 500; },
+        check: s => s.totalClicks >= 100
+      },
+      {
+        id: "a_skin_heroes",
+        icon: "🦸",
+        name: "Liga da Jaca",
+        desc: "Acumule 5.000 jacas no total",
+        rewardText: "+2 mil jacas + Skins Aranha, Aço e Trevas",
+        grantReward: s => {
+          s.jacas += 2000;
+          s.lifetimeJacas += 2000;
+          s.unlockedSkins.spider = true;
+          s.unlockedSkins.super = true;
+          s.unlockedSkins.bat = true;
+        },
+        check: s => s.lifetimeJacas >= 5000
+      },
+      {
+        id: "a_skin_horror",
+        icon: "🎃",
+        name: "Maratona de Terror",
+        desc: "Acumule 25.000 jacas no total",
+        rewardText: "+10 mil jacas + Skins Slasher, Zumbi e Fantasma",
+        grantReward: s => {
+          s.jacas += 10000;
+          s.lifetimeJacas += 10000;
+          s.unlockedSkins.slasher = true;
+          s.unlockedSkins.zombie = true;
+          s.unlockedSkins.ghost = true;
+        },
+        check: s => s.lifetimeJacas >= 25000
+      },
+      {
+        id: "a_click10k",
+        icon: "🌋",
+        name: "Mão Vulcânica",
+        desc: "Clique na jaca 10.000 vezes",
+        rewardText: "+25 mil jacas + Skin Vulcânica",
+        grantReward: s => {
+          s.jacas += 25000;
+          s.lifetimeJacas += 25000;
+          s.unlockedSkins.crimson = true;
+        },
+        check: s => s.totalClicks >= 10000
+      },
+      {
+        id: "a_click1m",
+        icon: "🌌",
+        name: "Lenda de 1 Milhão de Cliques",
+        desc: "Clique na jaca 1.000.000 de vezes",
+        rewardText: "+1 Mi jacas + Skin Mística 1M",
+        grantReward: s => {
+          s.jacas += 1000000;
+          s.lifetimeJacas += 1000000;
+          s.unlockedSkins.mystic_1m = true;
+        },
+        check: s => s.totalClicks >= 1000000
+      },
+      {
+        id: "a_jaca1k",
+        icon: "🍈",
+        name: "Milhar de Jacas",
+        desc: "Acumule 1.000 jacas no total",
+        rewardText: "+1.000 jacas",
+        grantReward: s => { s.jacas += 1000; s.lifetimeJacas += 1000; },
+        check: s => s.lifetimeJacas >= 1000
+      },
+      {
+        id: "a_jaca100k",
+        icon: "✨",
+        name: "Barão Reluzente",
+        desc: "Acumule 100.000 jacas no total",
+        rewardText: "+50 mil jacas + Skin Dourada",
+        grantReward: s => {
+          s.jacas += 50000;
+          s.lifetimeJacas += 50000;
+          s.unlockedSkins.golden = true;
+        },
+        check: s => s.lifetimeJacas >= 100000
+      },
+      {
+        id: "a_jaca1m",
+        icon: "👑",
+        name: "Magnata Milionário",
+        desc: "Acumule 1.000.000 de jacas",
+        rewardText: "+250 mil jacas",
+        grantReward: s => { s.jacas += 250000; s.lifetimeJacas += 250000; },
+        check: s => s.lifetimeJacas >= 1000000
+      },
+      {
+        id: "a_jaca1b",
+        icon: "💎",
+        name: "Soberano Bilionário",
+        desc: "Acumule 1.000.000.000 de jacas",
+        rewardText: "+250 Mi jacas",
+        grantReward: s => { s.jacas += 250000000; s.lifetimeJacas += 250000000; },
+        check: s => s.lifetimeJacas >= 1000000000
+      },
+      {
+        id: "a_golden",
+        icon: "🌟",
+        name: "Sorte Grande",
+        desc: "Capture uma Jaca Dourada",
+        rewardText: "+5 mil jacas",
+        grantReward: s => { s.jacas += 5000; s.lifetimeJacas += 5000; },
+        check: s => s.goldenClicks >= 1
+      }
     ];
 
     const DEFAULT_RIVALS = [
@@ -719,6 +1009,21 @@
       { id: "bot5", name: "Gorila Tropical", title: "Lenda da Mata", avatar: "🦍", score: 8500000, rate: 28000 }
     ];
 
+    function defaultSkinsMap() {
+      return {
+        classic: true,
+        golden: false,
+        crimson: false,
+        mystic_1m: false,
+        spider: false,
+        super: false,
+        bat: false,
+        slasher: false,
+        zombie: false,
+        ghost: false
+      };
+    }
+
     function defaultState() {
       return {
         jacas: 0,
@@ -728,6 +1033,8 @@
         seeds: 0,
         sound: true,
         lastSaved: Date.now(),
+        equippedSkin: "classic",
+        unlockedSkins: defaultSkinsMap(),
         profile: {
           registered: false,
           name: "Visitante",
@@ -746,7 +1053,6 @@
     let frenzyRemaining = 0;
     let selectedAvatar = state.profile.avatar || "🤠";
 
-    // ÁUDIO SINTETIZADO
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playTone(freq, type = "sine", duration = 0.07, vol = 0.08) {
       if (!state.sound) return;
@@ -765,7 +1071,7 @@
 
     function formatNum(n) {
       if (n < 1000) return Math.floor(n).toLocaleString("pt-BR");
-      const suffixes = ["", "mil", "Mi", "Bi", "Tri", "Qua"];
+      const suffixes = ["", "mil", "Mi", "Bi", "Tri", "Qua", "Qui"];
       const tier = Math.floor(Math.log10(n) / 3);
       if (tier >= suffixes.length) return n.toExponential(2);
       const scale = Math.pow(10, tier * 3);
@@ -781,6 +1087,7 @@
         return {
           ...base,
           ...parsed,
+          unlockedSkins: { ...base.unlockedSkins, ...(parsed.unlockedSkins || {}) },
           profile: { ...base.profile, ...(parsed.profile || {}) },
           rivals: Array.isArray(parsed.rivals) && parsed.rivals.length ? parsed.rivals : base.rivals,
           buildings: { ...base.buildings, ...(parsed.buildings || {}) },
@@ -797,7 +1104,62 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     }
 
-    // CADASTRO / PERFIL
+    function getGlowConfig(jacas) {
+      if (jacas >= 1_000_000_000) {
+        return { level: 8, name: "Divindade Bilionária", color: "rgba(255, 230, 90, 0.85)", spread: "56px", auraSize: "340px" };
+      }
+      if (jacas >= 100_000_000) {
+        return { level: 7, name: "Centena de Milhões", color: "rgba(232, 121, 249, 0.78)", spread: "48px", auraSize: "325px" };
+      }
+      if (jacas >= 1_000_000) {
+        return { level: 6, name: "Milhão Radiante", color: "rgba(56, 189, 248, 0.72)", spread: "40px", auraSize: "310px" };
+      }
+      if (jacas >= 100_000) {
+        return { level: 5, name: "Centena Reluzente", color: "rgba(74, 222, 128, 0.65)", spread: "34px", auraSize: "295px" };
+      }
+      if (jacas >= 10_000) {
+        return { level: 4, name: "Pomar Incandescente", color: "rgba(250, 204, 21, 0.58)", spread: "28px", auraSize: "282px" };
+      }
+      if (jacas >= 2_000) {
+        return { level: 3, name: "2k+ Brilho Forte", color: "rgba(245, 158, 11, 0.52)", spread: "22px", auraSize: "272px" };
+      }
+      if (jacas >= 1_000) {
+        return { level: 2, name: "1k+ Brilho Ativo", color: "rgba(224, 168, 46, 0.44)", spread: "18px", auraSize: "265px" };
+      }
+      if (jacas >= 100) {
+        return { level: 1, name: "Brilho Inicial", color: "rgba(224, 168, 46, 0.28)", spread: "12px", auraSize: "255px" };
+      }
+      return { level: 0, name: "Jaca Comum", color: "rgba(224, 168, 46, 0.14)", spread: "6px", auraSize: "245px" };
+    }
+
+    function applyVisuals() {
+      const glow = getGlowConfig(state.jacas);
+      const root = document.documentElement;
+      root.style.setProperty("--glow-color", glow.color);
+      root.style.setProperty("--glow-spread", glow.spread);
+
+      const aura = document.getElementById("auraRing");
+      aura.style.width = glow.auraSize;
+      aura.style.height = glow.auraSize;
+
+      document.getElementById("glowTierText").textContent =
+        `✨ Brilho Nv.${glow.level}: ${glow.name}`;
+
+      const skin = SKINS[state.equippedSkin] || SKINS.classic;
+      document.getElementById("gradStop1").setAttribute("stop-color", skin.c1);
+      document.getElementById("gradStop2").setAttribute("stop-color", skin.c2);
+      document.getElementById("gradStop3").setAttribute("stop-color", skin.c3);
+      document.getElementById("jacaBody").setAttribute("stroke", skin.stroke);
+      document.getElementById("spikePoly").setAttribute("fill", skin.spike);
+      document.getElementById("spikeDot").setAttribute("fill", skin.dot);
+
+      const overlayIds = ["spider", "super", "bat", "slasher", "zombie", "ghost"];
+      for (const ov of overlayIds) {
+        const el = document.getElementById(`overlay-${ov}`);
+        if (el) el.style.display = skin.overlay === ov ? "inline" : "none";
+      }
+    }
+
     function openProfileModal() {
       document.getElementById("regName").value = state.profile.registered ? state.profile.name : "";
       document.getElementById("regTitle").value = state.profile.registered ? state.profile.title : "";
@@ -843,7 +1205,6 @@
       setTimeout(openProfileModal, 350);
     }
 
-    // CÁLCULOS DE PRODUÇÃO
     function getGlobalMultiplier() {
       const seedMult = 1 + state.seeds * 0.10;
       const frenzyMult = frenzyRemaining > 0 ? 7 : 1;
@@ -876,7 +1237,7 @@
         base += (state.buildings[b.id] || 0) * b.click * getBuildingMult(b.id);
       }
       if (state.researches["r_click_jps"]) {
-        base += getJps() * 0.03;
+        base += getJps() * 0.04;
       }
       return base * getGlobalMultiplier() * getComboMult();
     }
@@ -885,14 +1246,12 @@
       return Math.floor(b.baseCost * Math.pow(b.mult, state.buildings[b.id] || 0));
     }
 
-    // EFEITOS VISUAIS DA JACA
     function triggerJacaAnimation(x, y) {
       const btn = document.getElementById("jacaBtn");
       btn.classList.remove("squish");
       void btn.offsetWidth;
       btn.classList.add("squish");
 
-      // Partículas de sementes voando
       for (let i = 0; i < 4; i++) {
         const seed = document.createElement("div");
         seed.className = "seed-particle";
@@ -900,7 +1259,7 @@
         seed.style.top = `${y}px`;
         document.body.appendChild(seed);
 
-        const angle = (Math.random() * Math.PI * 2);
+        const angle = Math.random() * Math.PI * 2;
         const dist = 50 + Math.random() * 65;
         const tx = Math.cos(angle) * dist;
         const ty = Math.sin(angle) * dist - 20;
@@ -917,7 +1276,7 @@
       el.className = "toast";
       el.textContent = msg;
       document.body.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 3800);
     }
 
     function spawnFloatingText(x, y, text) {
@@ -934,13 +1293,13 @@
       for (const a of ACHIEVEMENTS) {
         if (!state.achievements[a.id] && a.check(state)) {
           state.achievements[a.id] = true;
+          if (a.grantReward) a.grantReward(state);
           playTone(587.33, "triangle", 0.25, 0.12);
-          showToast(`🏆 Conquista desbloqueada: ${a.name}!`);
+          showToast(`🏆 ${a.name}! (${a.rewardText})`);
         }
       }
     }
 
-    // JACA DOURADA
     function spawnGoldenJaca() {
       const zone = document.getElementById("clickZone");
       const g = document.createElement("div");
@@ -953,7 +1312,7 @@
         e.stopPropagation();
         state.goldenClicks += 1;
         frenzyRemaining = 20;
-        const instantBonus = Math.max(50, getJps() * 15);
+        const instantBonus = Math.max(100, getJps() * 15);
         state.jacas += instantBonus;
         state.lifetimeJacas += instantBonus;
         playTone(880, "sine", 0.3, 0.15);
@@ -971,7 +1330,6 @@
       if (Math.random() < 0.35) spawnGoldenJaca();
     }, 35000);
 
-    // PRESTÍGIO
     function getPendingSeeds() {
       if (state.lifetimeJacas < 1_000_000) return 0;
       return Math.floor(Math.sqrt(state.lifetimeJacas / 1_000_000));
@@ -985,12 +1343,18 @@
       const keepAch = state.achievements;
       const keepProfile = state.profile;
       const keepRivals = state.rivals;
+      const keepSkins = state.unlockedSkins;
+      const keepEquipped = state.equippedSkin;
+
       state = defaultState();
       state.seeds = keepSeeds;
       state.sound = keepSound;
       state.achievements = keepAch;
       state.profile = keepProfile;
       state.rivals = keepRivals;
+      state.unlockedSkins = keepSkins;
+      state.equippedSkin = keepEquipped;
+
       frenzyRemaining = 0;
       comboEnergy = 0;
       playTone(440, "sawtooth", 0.4, 0.12);
@@ -999,7 +1363,6 @@
       render();
     }
 
-    // RENDERIZAÇÃO DAS ABAS
     function renderBuildings() {
       const el = document.getElementById("tabBuildings");
       el.innerHTML = "";
@@ -1007,7 +1370,9 @@
         const cost = getBuildingCost(b);
         const owned = state.buildings[b.id] || 0;
         const mult = getBuildingMult(b.id);
-        const prodText = b.jps > 0 ? `+${formatNum(b.jps * mult)}/seg` : `+${formatNum(b.click * mult)}/clique`;
+        const parts = [];
+        if (b.jps > 0) parts.push(`+${formatNum(b.jps * mult)}/seg`);
+        if (b.click > 0) parts.push(`+${formatNum(b.click * mult)}/clique`);
 
         const btn = document.createElement("button");
         btn.className = "card";
@@ -1015,7 +1380,7 @@
         btn.innerHTML = `
           <div>
             <div class="card-title">${b.name}</div>
-            <div class="card-desc">${prodText}</div>
+            <div class="card-desc">${parts.join(" • ")}</div>
           </div>
           <div class="card-meta">
             <div class="card-cost">🍈 ${formatNum(cost)}</div>
@@ -1066,7 +1431,7 @@
       }
 
       if (available === 0) {
-        el.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; text-align:center; margin-top:1rem;">Compre mais estruturas no Pomar para liberar novas pesquisas.</p>`;
+        el.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; text-align:center; margin-top:1rem;">Evolua suas construções no Pomar para liberar novas pesquisas.</p>`;
       }
     }
 
@@ -1112,7 +1477,6 @@
         el.appendChild(row);
       });
 
-      // Código de desafio para amigos
       const myCode = btoa(unescape(encodeURIComponent(JSON.stringify({
         name: state.profile.name,
         title: state.profile.title,
@@ -1167,7 +1531,39 @@
 
     function renderAchievements() {
       const el = document.getElementById("tabAchievements");
-      el.innerHTML = "";
+      el.innerHTML = `
+        <div style="font-size:0.82rem; font-weight:700; color:var(--muted);">
+          Skins da Jaca (Cliques totais: ${state.totalClicks.toLocaleString("pt-BR")})
+        </div>
+        <div class="skin-grid" id="skinGrid"></div>
+        <div style="font-size:0.82rem; font-weight:700; color:var(--muted); margin-top:0.2rem;">
+          Conquistas & Recompensas
+        </div>
+      `;
+
+      const skinGrid = document.getElementById("skinGrid");
+      for (const s of Object.values(SKINS)) {
+        const unlocked = !!state.unlockedSkins[s.id];
+        const equipped = state.equippedSkin === s.id;
+        const btn = document.createElement("button");
+        btn.className = `skin-card ${equipped ? "equipped" : ""} ${!unlocked ? "locked" : ""}`;
+        btn.disabled = !unlocked;
+        btn.innerHTML = `
+          <div style="font-weight:700; font-size:0.84rem;">${unlocked ? s.name : "🔒 " + s.name}</div>
+          <div style="font-size:0.74rem; color:var(--accent);">
+            ${equipped ? "Equipado" : unlocked ? "Clique para equipar" : "Bloqueada"}
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          state.equippedSkin = s.id;
+          playTone(620, "sine", 0.12);
+          saveState();
+          render();
+          showToast(`🎨 Skin equipada: ${s.name}`);
+        });
+        skinGrid.appendChild(btn);
+      }
+
       for (const a of ACHIEVEMENTS) {
         const unlocked = !!state.achievements[a.id];
         const div = document.createElement("div");
@@ -1177,6 +1573,7 @@
           <div>
             <div class="card-title">${a.name}</div>
             <div class="card-desc">${a.desc}</div>
+            <div class="ach-reward">Prêmio: ${a.rewardText}</div>
           </div>
         `;
         el.appendChild(div);
@@ -1190,7 +1587,7 @@
         <div class="prestige-box">
           <h3>🌱 Ascensão da Jaqueira</h3>
           <p style="font-size:0.85rem; color:var(--muted);">
-            Reinicie suas jacas e construções para colher <strong>Sementes Ancestrais</strong>. Cada semente aumenta toda a produção permanente em <strong>+10%</strong>.
+            Reinicie suas jacas e construções para colher <strong>Sementes Ancestrais</strong>. Cada semente aumenta toda a produção permanente em <strong>+10%</strong>. Suas skins e conquistas ficam salvas.
           </p>
           <div style="font-size:1.1rem;">
             Sementes ao ascender agora: <strong style="color:var(--purple);">+${pending}</strong>
@@ -1217,6 +1614,8 @@
       document.getElementById("comboText").textContent = `${getComboMult().toFixed(2)}x`;
       document.getElementById("comboBar").style.width = `${comboEnergy}%`;
 
+      applyVisuals();
+
       const banner = document.getElementById("frenzyBanner");
       if (frenzyRemaining > 0) {
         banner.style.display = "inline-block";
@@ -1232,7 +1631,6 @@
       if (activeTab === "prestige") renderPrestige();
     }
 
-    // CLIQUE NA JACA
     document.getElementById("jacaBtn").addEventListener("click", (e) => {
       comboEnergy = Math.min(100, comboEnergy + 8);
       const gain = getClickPower();
@@ -1251,7 +1649,6 @@
       render();
     });
 
-    // ABAS
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1279,6 +1676,58 @@
       render();
     });
 
+    // PAINEL DE TESTES
+    const devPanel = document.getElementById("devPanel");
+    const toggleDevPanel = () => {
+      devPanel.style.display = devPanel.style.display === "flex" ? "none" : "flex";
+    };
+
+    document.getElementById("devToggleBtn").addEventListener("click", toggleDevPanel);
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      if (e.key.toLowerCase() === "d") toggleDevPanel();
+    });
+
+    document.getElementById("devAdd1k").addEventListener("click", () => {
+      state.jacas += 2500;
+      state.lifetimeJacas += 2500;
+      checkAchievements();
+      render();
+    });
+
+    document.getElementById("devAdd1m").addEventListener("click", () => {
+      state.jacas += 1_000_000;
+      state.lifetimeJacas += 1_000_000;
+      checkAchievements();
+      render();
+    });
+
+    document.getElementById("devAdd1b").addEventListener("click", () => {
+      state.jacas += 1_000_000_000;
+      state.lifetimeJacas += 1_000_000_000;
+      checkAchievements();
+      render();
+    });
+
+    document.getElementById("devAdd1mClicks").addEventListener("click", () => {
+      state.totalClicks += 1_000_000;
+      checkAchievements();
+      render();
+    });
+
+    document.getElementById("devUnlockAllSkins").addEventListener("click", () => {
+      for (const key of Object.keys(SKINS)) {
+        state.unlockedSkins[key] = true;
+      }
+      saveState();
+      render();
+      showToast("🎨 Todas as skins liberadas para teste!");
+    });
+
+    document.getElementById("devSpawnGolden").addEventListener("click", () => {
+      spawnGoldenJaca();
+    });
+
     // PROGRESSO OFFLINE
     const offlineSeconds = Math.min(3600 * 8, Math.floor((Date.now() - state.lastSaved) / 1000));
     if (offlineSeconds > 10 && getJps() > 0) {
@@ -1288,7 +1737,6 @@
       setTimeout(() => showToast(`💤 Enquanto esteve fora (${Math.floor(offlineSeconds / 60)} min), seu pomar colheu +${formatNum(offlineGain)} jacas!`), 400);
     }
 
-    // LOOP PRINCIPAL
     const TICK_MS = 100;
     setInterval(() => {
       const dt = TICK_MS / 1000;
@@ -1296,7 +1744,6 @@
       state.jacas += produced;
       state.lifetimeJacas += produced;
 
-      // Rivais progridem lentamente no ranking
       for (const r of state.rivals) {
         if (r.rate > 0) r.score += r.rate * dt;
       }
