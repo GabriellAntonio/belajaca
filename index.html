@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaca Clicker: Edição Suprema</title>
+  <style>
+    :root {
+      --bg: #111311;
+      --panel: #191d19;
+      --card: #212621;
+      --accent: #e0a82e;
+      --accent-glow: rgba(224, 168, 46, 0.35);
+      --green: #4caf50;
+      --purple: #a855f7;
+      --text: #f3f5f2;
+      --muted: #949e93;
+      --border: #2e362e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      overflow-x: hidden;
+    }
+
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+    }
+
+    /* ZONA PRINCIPAL */
+    .click-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      min-height: 100vh;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge strong { color: var(--purple); }
+
+    .btn-small {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .btn-small:hover { border-color: var(--accent); }
+
+    .stats {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .jaca-count {
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .jps {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .frenzy-banner {
+      margin-top: 0.6rem;
+      background: linear-gradient(90deg, #b45309, #e0a82e, #b45309);
+      color: #111;
+      font-weight: 800;
+      padding: 0.3rem 1rem;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      display: none;
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.04); }
+    }
+
+    .jaca-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    .jaca-btn {
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 5px solid #8a6210;
+      background: radial-gradient(circle at 35% 30%, #f5c542, #996b0c);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 35px var(--accent-glow);
+      transition: transform 0.06s ease;
+      user-select: none;
+      z-index: 2;
+    }
+
+    .jaca-btn:active { transform: scale(0.92); }
+
+    .combo-container {
+      width: 240px;
+      text-align: center;
+    }
+
+    .combo-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--panel);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 0.35rem;
+    }
+
+    .combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--accent));
+      transition: width 0.1s linear;
+    }
+
+    /* JACA DOURADA */
+    .golden-jaca {
+      position: absolute;
+      font-size: 3.2rem;
+      cursor: pointer;
+      z-index: 10;
+      filter: drop-shadow(0 0 15px gold);
+      animation: floatGolden 1.2s ease-in-out infinite alternate;
+      user-select: none;
+    }
+
+    @keyframes floatGolden {
+      from { transform: translateY(0) rotate(-8deg) scale(1); }
+      to { transform: translateY(-12px) rotate(8deg) scale(1.1); }
+    }
+
+    /* NÚMEROS FLUTUANTES */
+    .floating-text {
+      position: fixed;
+      pointer-events: none;
+      font-weight: 800;
+      color: var(--accent);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+      animation: floatUp 0.9s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-75px) scale(1.25); }
+    }
+
+    /* LOJA E ABAS */
+    .shop {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    @media (max-width: 900px) {
+      .shop { height: auto; }
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #141714;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.9rem 0.4rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--panel);
+    }
+
+    .tab-content {
+      padding: 1.2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .card:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .card:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .card-title { font-weight: 700; font-size: 0.95rem; }
+    .card-desc { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
+    .card-meta { text-align: right; white-space: nowrap; }
+    .card-cost { color: var(--accent); font-weight: 700; font-size: 0.92rem; }
+    .card-owned { color: var(--muted); font-size: 0.78rem; margin-top: 0.2rem; }
+
+    /* CONQUISTAS */
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+
+    .ach-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      opacity: 0.4;
+    }
+
+    .ach-item.unlocked {
+      opacity: 1;
+      border-color: var(--green);
+    }
+
+    .ach-icon { font-size: 1.6rem; }
+
+    /* PRESTÍGIO */
+    .prestige-box {
+      background: var(--card);
+      border: 1px solid var(--purple);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .prestige-btn {
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .prestige-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* TOAST DE NOTIFICAÇÃO */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #1f291f;
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 50;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="click-zone" id="clickZone">
+    <div class="top-bar">
+      <div class="badge">Sementes Ancestrais: <strong id="seedsBadge">0</strong> (+<span id="seedBonusBadge">0</span>%)</div>
+      <div style="display:flex; gap:0.4rem;">
+        <button class="btn-small" id="soundToggle">🔊 Som: ON</button>
+        <button class="btn-small" id="resetBtn">Resetar</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="jaca-count" id="jacaCount">0</div>
+      <div class="jps" id="jpsText">0.0 jacas/seg • +1 por clique</div>
+      <div class="frenzy-banner" id="frenzyBanner">🔥 FRENESI DA JACA DOURADA: 7x PRODUÇÃO (20s)</div>
+    </div>
+
+    <div class="jaca-wrapper">
+      <button class="jaca-btn" id="jacaBtn" aria-label="Colher jaca">🍈</button>
+    </div>
+
+    <div class="combo-container">
+      <div style="font-size:0.82rem; color:var(--muted);">Combo de Clique: <strong id="comboText" style="color:var(--text);">1.0x</strong></div>
+      <div class="combo-bar-bg">
+        <div class="combo-bar-fill" id="comboBar"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="shop">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="buildings">Pomar</button>
+      <button class="tab-btn" data-tab="research">Pesquisas</button>
+      <button class="tab-btn" data-tab="achievements">Conquistas</button>
+      <button class="tab-btn" data-tab="prestige">Ascensão</button>
+    </div>
+
+    <div class="tab-content" id="tabBuildings"></div>
+    <div class="tab-content" id="tabResearch" style="display:none;"></div>
+    <div class="tab-content" id="tabAchievements" style="display:none;"></div>
+    <div class="tab-content" id="tabPrestige" style="display:none;"></div>
+  </aside>
+
+  <script>
+    const SAVE_KEY = "jaca_clicker_supreme_v1";
+
+    const BUILDINGS = [
+      { id: "facao", name: "Facão Amolado", desc: "+1 por clique", baseCost: 15, mult: 1.15, click: 1, jps: 0 },
+      { id: "pe", name: "Pé de Jaca", desc: "+1.2 jacas/seg", baseCost: 60, mult: 1.15, click: 0, jps: 1.2 },
+      { id: "vara", name: "Colhedor com Vara", desc: "+7 jacas/seg", baseCost: 320, mult: 1.15, click: 0, jps: 7 },
+      { id: "kombi", name: "Kombi da Feira", desc: "+35 jacas/seg e +5/clique", baseCost: 1500, mult: 1.16, click: 5, jps: 35 },
+      { id: "pomar", name: "Fazenda de Jaca", desc: "+190 jacas/seg", baseCost: 8500, mult: 1.16, click: 0, jps: 190 },
+      { id: "fabrica", name: "Usina de Doce de Jaca", desc: "+1.100 jacas/seg", baseCost: 52000, mult: 1.17, click: 0, jps: 1100 },
+      { id: "bio", name: "Bio-Reator Tropical", desc: "+6.800 jacas/seg", baseCost: 340000, mult: 1.17, click: 0, jps: 6800 }
+    ];
+
+    const RESEARCHES = [
+      { id: "r_facao1", name: "Pedra de Amolar Diamantada", desc: "Dobra o poder do Facão Amolado", cost: 200, reqId: "facao", reqCount: 5, target: "facao", mult: 2 },
+      { id: "r_pe1", name: "Adubo Orgânico Turbinado", desc: "Dobra a produção do Pé de Jaca", cost: 650, reqId: "pe", reqCount: 5, target: "pe", mult: 2 },
+      { id: "r_vara1", name: "Vara de Fibra de Carbono", desc: "Dobra a produção do Colhedor com Vara", cost: 3200, reqId: "vara", reqCount: 10, target: "vara", mult: 2 },
+      { id: "r_kombi1", name: "Motor Boxer Preparado", desc: "Dobra a produção da Kombi da Feira", cost: 16000, reqId: "kombi", reqCount: 10, target: "kombi", mult: 2 },
+      { id: "r_pomar1", name: "Irrigação Automatizada", desc: "Dobra a produção da Fazenda de Jaca", cost: 90000, reqId: "pomar", reqCount: 10, target: "pomar", mult: 2 },
+      { id: "r_click_jps", name: "Sinergia Manual", desc: "Adiciona +3% do seu JPS a cada clique", cost: 25000, reqId: "facao", reqCount: 20, target: "synergy", mult: 0.03 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: "a_click1", icon: "👆", name: "Primeira Colheita", desc: "Clique na jaca 1 vez", check: s => s.totalClicks >= 1 },
+      { id: "a_click100", icon: "💪", name: "Dedos de Aço", desc: "Clique na jaca 250 vezes", check: s => s.totalClicks >= 250 },
+      { id: "a_jaca1k", icon: "🍈", name: "Milhar de Jacas", desc: "Acumule 1.000 jacas no total", check: s => s.lifetimeJacas >= 1000 },
+      { id: "a_jaca100k", icon: "🚛", name: "Barão da Jaca", desc: "Acumule 100.000 jacas no total", check: s => s.lifetimeJacas >= 100000 },
+      { id: "a_jaca1m", icon: "👑", name: "Magnata Tropical", desc: "Acumule 1.000.000 de jacas", check: s => s.lifetimeJacas >= 1000000 },
+      { id: "a_golden", icon: "✨", name: "Sorte Grande", desc: "Capture uma Jaca Dourada", check: s => s.goldenClicks >= 1 }
+    ];
+
+    function defaultState() {
+      return {
+        jacas: 0,
+        lifetimeJacas: 0,
+        totalClicks: 0,
+        goldenClicks: 0,
+        seeds: 0,
+        sound: true,
+        lastSaved: Date.now(),
+        buildings: Object.fromEntries(BUILDINGS.map(b => [b.id, 0])),
+        researches: {},
+        achievements: {}
+      };
+    }
+
+    let state = loadState();
+    let comboEnergy = 0;
+    let frenzyRemaining = 0;
+
+    // ÁUDIO SINTETIZADO (WEB AUDIO API)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = "sine", duration = 0.07, vol = 0.08) {
+      if (!state.sound) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function formatNum(n) {
+      if (n < 1000) return Math.floor(n).toLocaleString("pt-BR");
+      const suffixes = ["", "mil", "Mi", "Bi", "Tri", "Qua"];
+      const tier = Math.floor(Math.log10(n) / 3);
+      if (tier >= suffixes.length) return n.toExponential(2);
+      const scale = Math.pow(10, tier * 3);
+      return (n / scale).toFixed(2).replace(".", ",") + " " + suffixes[tier];
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          buildings: { ...base.buildings, ...(parsed.buildings || {}) },
+          researches: parsed.researches || {},
+          achievements: parsed.achievements || {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      state.lastSaved = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function getGlobalMultiplier() {
+      const seedMult = 1 + state.seeds * 0.10;
+      const frenzyMult = frenzyRemaining > 0 ? 7 : 1;
+      return seedMult * frenzyMult;
+    }
+
+    function getBuildingMult(id) {
+      let m = 1;
+      for (const r of RESEARCHES) {
+        if (state.researches[r.id] && r.target === id) m *= r.mult;
+      }
+      return m;
+    }
+
+    function getJps() {
+      let base = 0;
+      for (const b of BUILDINGS) {
+        base += (state.buildings[b.id] || 0) * b.jps * getBuildingMult(b.id);
+      }
+      return base * getGlobalMultiplier();
+    }
+
+    function getComboMult() {
+      return 1 + Math.floor(comboEnergy / 25) * 0.25;
+    }
+
+    function getClickPower() {
+      let base = 1;
+      for (const b of BUILDINGS) {
+        base += (state.buildings[b.id] || 0) * b.click * getBuildingMult(b.id);
+      }
+      if (state.researches["r_click_jps"]) {
+        base += getJps() * 0.03;
+      }
+      return base * getGlobalMultiplier() * getComboMult();
+    }
+
+    function getBuildingCost(b) {
+      return Math.floor(b.baseCost * Math.pow(b.mult, state.buildings[b.id] || 0));
+    }
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function spawnFloatingText(x, y, text) {
+      const el = document.createElement("div");
+      el.className = "floating-text";
+      el.style.left = `${x - 15}px`;
+      el.style.top = `${y - 20}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    function checkAchievements() {
+      for (const a of ACHIEVEMENTS) {
+        if (!state.achievements[a.id] && a.check(state)) {
+          state.achievements[a.id] = true;
+          playTone(587.33, "triangle", 0.25, 0.12);
+          showToast(`🏆 Conquista desbloqueada: ${a.name}!`);
+        }
+      }
+    }
+
+    // JACA DOURADA ALEATÓRIA
+    function spawnGoldenJaca() {
+      const zone = document.getElementById("clickZone");
+      const g = document.createElement("div");
+      g.className = "golden-jaca";
+      g.textContent = "🌟";
+      g.style.left = `${15 + Math.random() * 70}%`;
+      g.style.top = `${20 + Math.random() * 60}%`;
+
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.goldenClicks += 1;
+        frenzyRemaining = 20;
+        const instantBonus = Math.max(50, getJps() * 15);
+        state.jacas += instantBonus;
+        state.lifetimeJacas += instantBonus;
+        playTone(880, "sine", 0.3, 0.15);
+        spawnFloatingText(e.clientX, e.clientY, `+${formatNum(instantBonus)} & FRENESI 7x!`);
+        g.remove();
+        checkAchievements();
+        render();
+      });
+
+      zone.appendChild(g);
+      setTimeout(() => { if (g.parentNode) g.remove(); }, 9000);
+    }
+
+    setInterval(() => {
+      if (Math.random() < 0.35) spawnGoldenJaca();
+    }, 35000);
+
+    // PRESTÍGIO
+    function getPendingSeeds() {
+      if (state.lifetimeJacas < 1_000_000) return 0;
+      return Math.floor(Math.sqrt(state.lifetimeJacas / 1_000_000));
+    }
+
+    function ascend() {
+      const pending = getPendingSeeds();
+      if (pending <= 0) return;
+      const keepSeeds = state.seeds + pending;
+      const keepSound = state.sound;
+      const keepAch = state.achievements;
+      state = defaultState();
+      state.seeds = keepSeeds;
+      state.sound = keepSound;
+      state.achievements = keepAch;
+      frenzyRemaining = 0;
+      comboEnergy = 0;
+      playTone(440, "sawtooth", 0.4, 0.12);
+      showToast(`✨ Ascensão concluída! Você agora tem ${keepSeeds} Sementes Ancestrais.`);
+      saveState();
+      render();
+    }
+
+    // RENDERIZAÇÃO
+    function renderBuildings() {
+      const el = document.getElementById("tabBuildings");
+      el.innerHTML = "";
+      for (const b of BUILDINGS) {
+        const cost = getBuildingCost(b);
+        const owned = state.buildings[b.id] || 0;
+        const mult = getBuildingMult(b.id);
+        const prodText = b.jps > 0 ? `+${formatNum(b.jps * mult)}/seg` : `+${formatNum(b.click * mult)}/clique`;
+
+        const btn = document.createElement("button");
+        btn.className = "card";
+        btn.disabled = state.jacas < cost;
+        btn.innerHTML = `
+          <div>
+            <div class="card-title">${b.name}</div>
+            <div class="card-desc">${prodText}</div>
+          </div>
+          <div class="card-meta">
+            <div class="card-cost">🍈 ${formatNum(cost)}</div>
+            <div class="card-owned">Nível ${owned}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.jacas < cost) return;
+          state.jacas -= cost;
+          state.buildings[b.id] = owned + 1;
+          playTone(330, "triangle", 0.08);
+          render();
+        });
+        el.appendChild(btn);
+      }
+    }
+
+    function renderResearch() {
+      const el = document.getElementById("tabResearch");
+      el.innerHTML = "";
+      let available = 0;
+
+      for (const r of RESEARCHES) {
+        if (state.researches[r.id]) continue;
+        if ((state.buildings[r.reqId] || 0) < r.reqCount) continue;
+        available++;
+
+        const btn = document.createElement("button");
+        btn.className = "card";
+        btn.disabled = state.jacas < r.cost;
+        btn.innerHTML = `
+          <div>
+            <div class="card-title">🔬 ${r.name}</div>
+            <div class="card-desc">${r.desc}</div>
+          </div>
+          <div class="card-meta">
+            <div class="card-cost">🍈 ${formatNum(r.cost)}</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.jacas < r.cost) return;
+          state.jacas -= r.cost;
+          state.researches[r.id] = true;
+          playTone(523.25, "sine", 0.15);
+          render();
+        });
+        el.appendChild(btn);
+      }
+
+      if (available === 0) {
+        el.innerHTML = `<p style="color:var(--muted); font-size:0.88rem; text-align:center; margin-top:1rem;">Compre mais estruturas no Pomar para liberar novas pesquisas.</p>`;
+      }
+    }
+
+    function renderAchievements() {
+      const el = document.getElementById("tabAchievements");
+      el.innerHTML = `<div class="achievement-grid"></div>`;
+      const grid = el.firstChild;
+
+      for (const a of ACHIEVEMENTS) {
+        const unlocked = !!state.achievements[a.id];
+        const div = document.createElement("div");
+        div.className = `ach-item ${unlocked ? "unlocked" : ""}`;
+        div.innerHTML = `
+          <div class="ach-icon">${unlocked ? a.icon : "🔒"}</div>
+          <div>
+            <div class="card-title">${a.name}</div>
+            <div class="card-desc">${a.desc}</div>
+          </div>
+        `;
+        grid.appendChild(div);
+      }
+    }
+
+    function renderPrestige() {
+      const el = document.getElementById("tabPrestige");
+      const pending = getPendingSeeds();
+      el.innerHTML = `
+        <div class="prestige-box">
+          <h3>🌱 Ascensão da Jaqueira</h3>
+          <p style="font-size:0.85rem; color:var(--muted);">
+            Reinicie suas jacas e construções para colher <strong>Sementes Ancestrais</strong>. Cada semente aumenta toda a produção permanente em <strong>+10%</strong>.
+          </p>
+          <div style="font-size:1.1rem;">
+            Sementes ao ascender agora: <strong style="color:var(--purple);">+${pending}</strong>
+          </div>
+          <button class="prestige-btn" id="doAscendBtn" ${pending <= 0 ? "disabled" : ""}>
+            ${pending > 0 ? `Ascender (+${pending} Sementes)` : "Requer 1 Mi de jacas totais"}
+          </button>
+        </div>
+      `;
+      const btn = document.getElementById("doAscendBtn");
+      if (btn) btn.addEventListener("click", ascend);
+    }
+
+    function render() {
+      document.getElementById("jacaCount").textContent = formatNum(state.jacas);
+      document.getElementById("jpsText").textContent =
+        `${formatNum(getJps())} jacas/seg • +${formatNum(getClickPower())} por clique`;
+      document.getElementById("seedsBadge").textContent = state.seeds;
+      document.getElementById("seedBonusBadge").textContent = state.seeds * 10;
+      document.getElementById("comboText").textContent = `${getComboMult().toFixed(2)}x`;
+      document.getElementById("comboBar").style.width = `${comboEnergy}%`;
+
+      const banner = document.getElementById("frenzyBanner");
+      if (frenzyRemaining > 0) {
+        banner.style.display = "inline-block";
+        banner.textContent = `🔥 FRENESI DOURADO: 7x PRODUÇÃO (${Math.ceil(frenzyRemaining)}s)`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      renderBuildings();
+      renderResearch();
+      renderAchievements();
+      renderPrestige();
+    }
+
+    // EVENTOS DE CLIQUE E ABAS
+    document.getElementById("jacaBtn").addEventListener("click", (e) => {
+      comboEnergy = Math.min(100, comboEnergy + 8);
+      const gain = getClickPower();
+      state.jacas += gain;
+      state.lifetimeJacas += gain;
+      state.totalClicks += 1;
+      playTone(220 + comboEnergy * 2, "sine", 0.05, 0.07);
+      spawnFloatingText(e.clientX, e.clientY, `+${formatNum(gain)}`);
+      checkAchievements();
+      render();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById("tabBuildings").style.display = target === "buildings" ? "flex" : "none";
+        document.getElementById("tabResearch").style.display = target === "research" ? "flex" : "none";
+        document.getElementById("tabAchievements").style.display = target === "achievements" ? "flex" : "none";
+        document.getElementById("tabPrestige").style.display = target === "prestige" ? "flex" : "none";
+      });
+    });
+
+    document.getElementById("soundToggle").addEventListener("click", (e) => {
+      state.sound = !state.sound;
+      e.target.textContent = state.sound ? "🔊 Som: ON" : "🔇 Som: OFF";
+      saveState();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Apagar todo o progresso permanentemente?")) return;
+      state = defaultState();
+      saveState();
+      render();
+    });
+
+    // PROGRESSO OFFLINE AO ABRIR
+    const offlineSeconds = Math.min(3600 * 8, Math.floor((Date.now() - state.lastSaved) / 1000));
+    if (offlineSeconds > 10 && getJps() > 0) {
+      const offlineGain = getJps() * offlineSeconds * 0.5;
+      state.jacas += offlineGain;
+      state.lifetimeJacas += offlineGain;
+      setTimeout(() => showToast(`💤 Enquanto esteve fora (${Math.floor(offlineSeconds / 60)} min), seu pomar colheu +${formatNum(offlineGain)} jacas!`), 400);
+    }
+
+    // LOOP PRINCIPAL (100ms)
+    const TICK_MS = 100;
+    setInterval(() => {
+      const dt = TICK_MS / 1000;
+      const produced = getJps() * dt;
+      state.jacas += produced;
+      state.lifetimeJacas += produced;
+
+      if (comboEnergy > 0) comboEnergy = Math.max(0, comboEnergy - 14 * dt);
+      if (frenzyRemaining > 0) frenzyRemaining = Math.max(0, frenzyRemaining - dt);
+
+      checkAchievements();
+      render();
+    }, TICK_MS);
+
+    setInterval(saveState, 3000);
+    document.getElementById("soundToggle").textContent = state.sound ? "🔊 Som: ON" : "🔇 Som: OFF";
+    render();
+  </script>
+</body>
+</html>
